@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stonk Market</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-tab="market">
+<header class="top">
+  <div class="brand">Stonk Market</div>
+  <div class="when"><strong id="dayName"></strong><span id="dayCount"></span><div class="bar"><i id="dayBar"></i></div></div>
+  <div class="worth"><span>You're worth</span><strong id="worth"></strong></div>
+  <button id="help" class="ghost">How to play</button>
+  <div class="go">
+    <button id="week" class="ghost">Skip to Friday</button>
+    <button id="next" class="primary">Next day</button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <button data-tab="news">News</button><button data-tab="market">Market</button><button data-tab="mine">My stonks</button>
+</nav>
+
+<main>
+  <section class="col news" aria-label="News">
+    <h2>Coming up</h2>
+    <div id="clues"></div>
+    <h2>What happened</h2>
+    <div id="news" aria-live="polite"></div>
+  </section>
+
+  <section class="col market" aria-label="Market">
+    <div class="pulse">
+      <div><span>The Stonk 100</span><strong id="indexNow"></strong></div>
+      <div><span>Shopper mood</span><strong id="moodWord"></strong><div class="mood"><i id="moodDot"></i></div></div>
+    </div>
+    <div id="sectors" class="chips" role="group" aria-label="Filter by industry"></div>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Find a company" aria-label="Find a company">
+      <label><input id="mineOnly" type="checkbox"> Only ones I own</label>
+    </div>
+    <table>
+      <thead><tr id="heads"></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" class="quiet" hidden>No companies match.</p>
+  </section>
+
+  <section class="col mine" aria-label="My stonks">
+    <h2>The race</h2>
+    <div class="card"><div id="race"></div><div id="raceKey" class="key"></div></div>
+    <h2>What you own</h2>
+    <div id="holdings"></div>
+  </section>
+</main>
+
+<dialog id="stock" aria-label="Company details"></dialog>
+<dialog id="modal" aria-label="Message"></dialog>
+
+<script src="js/companies.js"></script>
+<script src="js/events.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
