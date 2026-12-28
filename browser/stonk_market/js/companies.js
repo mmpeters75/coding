@@ -109,7 +109,7 @@ MINT|MintCondition|🪙|n|1|Prints money, legally, for forty countries.`,
 SOFA|Sofa So Good|🛋️|n|2|Flat-pack couches with one screw missing.
 HAMR|HammerTime|🔨|s|3|Hardware stores the size of a small country.
 BRIK|Brick Bros|🧱|n|2|Builds new houses, mostly in the suburbs.
-PLNT|Plant Parenthood|🪴|g|1|Houseplants by mail, with replacement guarantees.
+PLNT|Postal Plants|🪴|g|1|Houseplants by mail, with replacement guarantees.
 VACU|Suck It Up|🧹|n|2|Robot vacuums that fear socks.
 SOAP|Good Clean Fun|🧼|s|3|Soap, detergent and paper towels.
 CNDL|Wick & Wax|🕯️|v|1|Candle stores. All the smells at once.
