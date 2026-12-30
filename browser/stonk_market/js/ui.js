@@ -138,6 +138,7 @@ function drawSectors() {
   }).join('');
 }
 
+const PE_HELP = '<button type="button" class="info" data-explain aria-label="What is a P/E ratio?" aria-describedby="explain">?</button>';
 const COLS = [
   ['name', 'Company', c => c.name], ['price', 'Price', c => G.m.price[c.id]], ['day', 'Today', c => G.m.ret[c.id]],
   ['pe', 'P/E', c => peOf(c.id) ?? Infinity], ['growth', 'Growth', c => G.m.growth[c.id], 'growth'], ['risk', 'Risk', c => c.risk, 'risk-col'], ['cap', 'Size', c => c.shares * G.m.price[c.id], 'size'],
@@ -146,7 +147,7 @@ const riskBars = r => `<span class="risk" role="img" aria-label="${r} out of 5">
 const bigMoney = v => v >= 1e9 ? '$' + (v / 1e9).toFixed(v < 1e10 ? 1 : 0) + 'B' : '$' + (v / 1e6).toFixed(0) + 'M';
 function drawTable() {
   const { m, world, you } = G, avg = SECTORS.map((_, i) => sectorPE(i));
-  $('heads').innerHTML = COLS.map(([k, label, , cls = '']) => `<th class="${cls}" ${view.sort === k ? `aria-sort="${view.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button data-sort="${k}">${label}${view.sort === k ? (view.dir > 0 ? ' ↑' : ' ↓') : ''}</button></th>`).join('') + '<th class="trend">Trend</th>';
+  $('heads').innerHTML = COLS.map(([k, label, , cls = '']) => `<th class="${cls}" ${view.sort === k ? `aria-sort="${view.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button data-sort="${k}">${label}${view.sort === k ? (view.dir > 0 ? ' ↑' : ' ↓') : ''}</button>${k === 'pe' ? PE_HELP : ''}</th>`).join('') + '<th class="trend">Trend</th>';
   const q = view.search.trim().toLowerCase(), key = COLS.find(c => c[0] === view.sort)[2];
   const list = world.companies.filter(c => (view.sector === null || c.sector === view.sector) && (!view.mineOnly || you.shares[c.id]) &&
     (!q || `${c.name} ${c.ticker} ${c.about}`.toLowerCase().includes(q)))
@@ -228,7 +229,7 @@ function drawStock(note = '') {
       <p class="why quiet">${m.day ? `Why? ${G.reasons[id].text}.` : 'The market has not opened yet.'}</p>
       <div id="priceChart"></div>
       ${clues.length ? `<div class="more" style="margin-top:14px">${clues.map(k => `<article class="item" style="background:var(--wash)"><div class="tag"><span>${k.rumor ? '🤫 Rumor' : '🔎 Clue'}</span><span>${dueText(k.due)}</span></div><h3>${k.text}</h3><p>From ${k.source}. ${SOURCES[k.q].label}.</p></article>`).join('')}</div>` : ''}
-      <dl class="facts more" style="margin-top:14px">${rows.map(([t, v, d]) => `<div><dt>${t}</dt><dd>${v}<small>${d}</small></dd></div>`).join('')}</dl>
+      <dl class="facts more" style="margin-top:14px">${rows.map(([t, v, d]) => `<div><dt>${t}${t === 'P/E ratio' ? ' ' + PE_HELP : ''}</dt><dd>${v}<small>${d}</small></dd></div>`).join('')}</dl>
     </div>
     <form class="trade" novalidate>
       ${over() ? '<p style="margin:0">The game is over, so trading is closed.</p>' : `
@@ -361,6 +362,25 @@ $('stock').addEventListener('submit', e => { e.preventDefault(); if (!over()) tr
 document.querySelectorAll('dialog').forEach(el => el.addEventListener('click', e => { if (e.target === el && (el.id === 'stock' || G)) el.close(); }));
 $('modal').addEventListener('cancel', e => { if (!G) e.preventDefault(); });
 $('modal').addEventListener('close', () => { if (!G) welcome(); });
+// P/E explainer: hover or focus with a mouse or keyboard, tap on a phone
+const explain = $('explain');
+const hideExplain = () => { if (explain.matches(':popover-open')) explain.hidePopover(); };
+function showExplain(btn) {
+  hideExplain(); explain.showPopover(); // re-showing keeps it above an open dialog
+  const b = btn.getBoundingClientRect(), w = explain.offsetWidth, h = explain.offsetHeight;
+  explain.style.left = clamp(b.left + b.width / 2 - w / 2, 12, Math.max(12, innerWidth - w - 12)) + 'px';
+  explain.style.top = ((btn.closest('dialog') || b.bottom + 8 + h > innerHeight) && b.top - 8 - h > 0 ? b.top - 8 - h : b.bottom + 8) + 'px';
+}
+document.addEventListener('pointerover', e => {
+  if (e.pointerType === 'touch') return;
+  const b = e.target.closest('[data-explain]');
+  if (b) showExplain(b); else if (!e.target.closest('#explain')) hideExplain();
+});
+document.addEventListener('focusin', e => { if (e.target.matches('[data-explain]:focus-visible')) showExplain(e.target); else hideExplain(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-explain]'); if (b) showExplain(b); else hideExplain(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && explain.matches(':popover-open')) { e.preventDefault(); hideExplain(); } });
+document.addEventListener('scroll', hideExplain, true);
+
 let resizing; addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (G) drawMine(); if ($('stock').open) drawPrice(); }, 120); });
 
 if (load()) draw(); else welcome();
