@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const SAVE_KEY = 'stonk-market-save';
+const SAVE_KEY = 'stonk-market-save-300';
 let G = null;
 const view = { sector: null, sort: 'cap', dir: -1, search: '', mineOnly: false, open: null, side: 'buy' };
 
@@ -14,7 +14,7 @@ const dayName = d => DAY_NAMES[(d - 1) % 5];
 const dayTitle = d => d === 0 ? 'Opening eve' : `Week ${Math.ceil(d / 5)}, ${dayName(d)}`;
 const dueText = d => { const n = d - G.m.day; return n === 1 ? 'Tomorrow' : `${dayName(d)}, in ${n} days`; };
 const moodWord = v => v < 25 ? 'Gloomy' : v < 42 ? 'Worried' : v < 60 ? 'Okay' : v < 78 ? 'Cheerful' : 'Giddy';
-const FUND = { id: FUND_ID, ticker: 'S100', name: 'Stonk 100 Index Fund', emoji: '🧺', about: 'A little slice of all 100 companies at once. Bigger companies take up a bigger share.' };
+const FUND = { id: FUND_ID, ticker: 'S300', name: 'Stonk 300 Index Fund', emoji: '🧺', about: 'A little slice of all 300 companies at once. Bigger companies take up a bigger share.' };
 const stock = id => id === FUND_ID ? FUND : G.world.companies[id];
 const peOf = id => id === FUND_ID || G.m.eps[id] <= 0 ? null : G.m.price[id] / G.m.eps[id];
 const sectorPE = s => { const a = G.world.companies.filter(c => c.sector === s).map(c => peOf(c.id)).filter(Boolean).sort((x, y) => x - y); return a.length % 2 ? a[a.length >> 1] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2; };
@@ -30,10 +30,13 @@ function newGame(seed, days) {
 }
 function advance() {
   const { m } = G;
-  const { news, reasons } = stepMarket(m, true);
+  let { news, reasons } = stepMarket(m, true);
   const split = creditDay(G.you, m); creditDay(G.dart, m);
   if (!G.week || m.day % 5 === 1) G.week = { market: 0, brain: 0, dice: 0, total: 0 };
   for (const k in G.week) G.week[k] += split[k];
+  // Several companies report every day. Show yours and the three biggest jumps.
+  const loud = news.filter(n => n.tag === 'earnings').sort((a, b) => size(b) - size(a)).slice(0, 3);
+  news = news.filter(n => n.tag !== 'earnings' || G.you.shares[n.company] || loud.includes(n));
   news.sort((a, b) => weight(b) - weight(a));
   if (m.day % 5 === 0 && G.you.shares.some(Boolean)) news.unshift({ tag: 'week', split: { ...G.week }, day: m.day });
   G.news.unshift({ day: m.day, items: news, index: m.indexRet });
@@ -131,7 +134,7 @@ function drawNews() {
 
 function drawSectors() {
   const { m, world } = G;
-  $('sectors').innerHTML = `<button aria-pressed="${view.sector === null}" data-sector="all">All 100</button>` + SECTORS.map((s, i) => {
+  $('sectors').innerHTML = `<button aria-pressed="${view.sector === null}" data-sector="all">All 300</button>` + SECTORS.map((s, i) => {
     let now = 0, was = 0;
     for (const c of world.companies) if (c.sector === i) { const v = c.shares * m.price[c.id]; now += v; was += v / (1 + m.ret[c.id]); }
     return `<button aria-pressed="${view.sector === i}" data-sector="${i}">${s.emoji} ${s.name} ${m.day ? move(now / was - 1) : ''}</button>`;
@@ -155,7 +158,7 @@ function drawTable() {
   const own = id => you.shares[id] ? ` · you own ${money(you.shares[id] * m.price[id], 0)}` : '';
   const name = (c, sub) => `<td><button class="co" data-stock="${c.id}"><span class="logo">${c.emoji}</span><span><b>${c.name}</b><small>${sub}${own(c.id)}</small></span></button></td>`;
   const showFund = view.sector === null && !q && (!view.mineOnly || you.shares[FUND_ID]);
-  const fund = !showFund ? '' : `<tr class="fund" data-stock="${FUND_ID}">${name(FUND, 'S100 · all 100 in one')}
+  const fund = !showFund ? '' : `<tr class="fund" data-stock="${FUND_ID}">${name(FUND, 'S300 · all 300 in one')}
     <td>${money(m.price[FUND_ID])}</td><td>${move(m.ret[FUND_ID])}</td><td>–</td><td class="growth">–</td><td class="risk-col">${riskBars(1)}</td><td class="size">–</td><td class="trend">${sparkline(G.prices[FUND_ID].slice(-30))}</td></tr>`;
   $('rows').innerHTML = fund + list.map(c => {
     const pe = peOf(c.id);
@@ -219,7 +222,7 @@ function drawStock(note = '') {
   const clues = isFund ? [] : world.clues.filter(k => k.day <= m.day && k.due > m.day && (k.company === id || k.sector === c.sector));
   if (view.side === 'sell' && !own) view.side = 'buy';
   const buying = view.side === 'buy';
-  const rows = isFund ? [['What it is', 'A basket of all 100 companies', 'One company\'s bad day hardly matters. You will not beat the market, because you own the market.'],
+  const rows = isFund ? [['What it is', 'A basket of all 300 companies', 'One company\'s bad day hardly matters. You will not beat the market, because you own the market.'],
     ['Risk', riskBars(1), 'Lower than most single stocks, but it still falls when the whole market falls.']] : facts(c);
   $('stock').innerHTML = `<div class="pad">
     <div class="stock-head"><span class="logo">${c.emoji}</span><div><h1>${c.name}</h1><p>${c.ticker}${isFund ? '' : ` · ${SECTORS[c.sector].name} · worth ${bigMoney(c.shares * m.price[id])}`}</p><p>${c.about}</p></div>
@@ -278,7 +281,7 @@ function trade() {
 function show(html) { $('modal').innerHTML = html; if (!$('modal').open) $('modal').showModal(); $('modal').scrollTop = 0; }
 const startButtons = `<div class="actions"><button class="primary" data-start="20">Play 4 weeks</button><button class="plain" data-start="60">Play 12 weeks</button></div>`;
 function welcome() {
-  show(`<div class="hero"><h1>You have $10,000 and 100 silly companies.</h1><p>Pick some to invest in. Each business day the news comes out and prices move. Finish with more than the index fund and the Dart Hamster.</p></div>
+  show(`<div class="hero"><h1>You have $10,000 and 300 silly companies.</h1><p>Pick some to invest in. Each business day the news comes out and prices move. Finish with more than the index fund and the Dart Hamster.</p></div>
     <div class="pad"><div class="lessons">
       <div><h3>🧠 Use your brain</h3><p>Compare P/E ratios, growth and debt. Follow clues, and check how often each source is right.</p></div>
       <div><h3>🎲 Respect the dice</h3><p>Scandals, storms and random wiggles hit good picks too. Nobody can see them coming.</p></div></div>
@@ -291,7 +294,7 @@ function help() {
     ${card('The basics', 'Tap a company to read about it, then buy as many dollars of it as you like. Press Next day to see what happens. You buy and sell at the prices you see now, before the next day\'s news.')}
     ${card('P/E ratio', 'The price of a share divided by the yearly profit behind it. At a P/E of 20, you pay $20 for each $1 of yearly profit. Lower is cheaper, but only compare companies in the same industry. A company can also be cheap because it is in trouble.')}
     ${card('Clues and rumors', 'Clues tell you what might happen, and when. A good source is right about 3 times in 4, so it is still wrong sometimes. When everyone expects good news and it does not come, the price drops hard.')}
-    ${card('Do not put all your eggs in one basket', 'With ten companies, one scandal is a bruise. With one company, it is a disaster. The index fund spreads your money over all 100.')}
+    ${card('Do not put all your eggs in one basket', 'With ten companies, one scandal is a bruise. With one company, it is a disaster. The index fund spreads your money over all 300.')}
     ${card('Shopper mood', 'When people feel cheerful they spend on fashion, trips and games. When they feel gloomy they still buy food and medicine.')}
     ${card('Is the real stock market like this?', 'Partly. Real prices also follow profits, news, mood and luck. But this game is easier: in real life millions of people read the same news, so bargains and clues get used up fast. Even most professionals fail to beat a simple index fund over many years. Real investors also think in years, not weeks.')}
     <div class="actions"><button class="primary" data-close>Back to the game</button>${G ? '<button class="plain" data-again>Start a new game</button>' : ''}</div></div>`);
@@ -310,9 +313,9 @@ function results() {
     const edge = avg(R.you) - avg(R.index), rank = R.you.filter(v => v < gain).length / R.you.length;
     const bar = world.days === 20 ? .005 : .01, onlyFund = orders.every(o => o.id === FUND_ID);
     const skill = onlyFund || Math.abs(edge) < bar ? 0 : edge > 0 ? 1 : -1, luck = rank > .6 ? 1 : rank < .4 ? -1 : 0;
-    title = { '1,1': 'Smart and lucky', '1,0': 'Smart picks', '1,-1': 'Smart, but unlucky', '0,1': 'The dice liked you', '0,0': 'Right down the middle', '0,-1': 'The dice were mean', '-1,1': 'You got lucky', '-1,0': 'Risky choices', '-1,-1': 'Risky and unlucky' }[`${skill},${luck}`];
+    title = { '1,1': 'Smart and lucky', '1,0': 'Smart picks', '1,-1': 'Smart, but unlucky', '0,1': 'The dice liked you', '0,0': 'Right down the middle', '0,-1': 'The dice were mean', '-1,1': 'You got lucky', '-1,0': 'Room to improve', '-1,-1': 'A tough game' }[`${skill},${luck}`];
     const same = luck === 1 ? `This game went better than ${Math.round(rank * 100)}% of the replays, so luck was on your side.` : luck === -1 ? `${Math.round((1 - rank) * 100)}% of the replays went better than this, so luck was against you.` : 'This game landed near the middle of the replays, so your luck was about average.';
-    const choice = onlyFund ? 'You bought the whole market, which is what many real investors do.' : skill > 0 ? `On average your choices beat the index fund by ${pct(edge)}, so they were good ones even if a single game can go wrong.` : skill < 0 ? `On average your choices did ${pct(edge)} worse than the index fund. ${luck > 0 ? 'Winning does not always mean you chose well.' : 'Compare P/E and growth, and be picky about rumors.'}` : 'On average your choices did about as well as the index fund.';
+    const choice = onlyFund ? 'You bought the whole market, which is what many real investors do.' : skill > 0 ? `On average your choices beat the index fund by ${pct(edge)}, so they were good ones even if a single game can go wrong.` : skill < 0 ? `On average your choices did ${pct(edge)} worse than the index fund. ${luck > 0 ? 'Winning does not always mean you chose well.' : you.cash > end * .15 ? 'Part of that is the cash you left sitting out.' : 'Compare P/E and growth, and be picky about rumors.'}` : 'On average your choices did about as well as the index fund.';
     dice = `<section><h3>What if the dice rolled differently?</h3><p>We replayed your exact trades 400 times, with the same companies and clues but different luck. You made money in ${Math.round(R.you.filter(v => v > 0).length / 4)}% of them.</p>
       <div id="histo"></div><p style="margin-top:12px">${same} ${choice}</p></section>`;
     const S = you.split, top = Math.max(...Object.values(S).map(Math.abs), 1);

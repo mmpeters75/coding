@@ -30,6 +30,16 @@ const SECTOR_CLUES = [
   ['home','okay','Lumber Ledger','Lumber is running short, which makes building pricier',-4,'Lumber shortage bites','Lumber mills catch up, shortage over'],
   ['space','solid','Space Agency Insider','The space agency is close to approving a giant budget',5,'Giant space budget approved','Space budget slashed'],
   ['space','okay','Factory Floor Magazine','Factories may delay their robot orders until next year',-5,'Robot orders dry up','Factories go ahead with robot orders'],
+  ['cars','solid','Car Dealers Club','Dealers say test drives are way up this month',4,'Car sales zoom past last year','All those test drives, hardly any sales'],
+  ['cars','okay','Factory Floor Magazine','Auto workers may walk off the job',-5,'Auto workers strike, factories go quiet','Auto workers sign a new deal'],
+  ['shops','solid','Mall Foot-Traffic Index','Stores are packed ahead of the big holiday weekend',4,'Record-breaking holiday weekend for stores','Holiday weekend flops, shelves still full'],
+  ['shops','okay','Price Watch','Shoplifting and rising costs may be hurting stores',-4,'Stores admit costs are eating their profits','Stores keep costs under control'],
+  ['ship','solid','Package Counters Union','Online orders are piling up, so delivery trucks will be busy',4,'Package boom keeps every truck full','Package pile was a mix-up, trucks half empty'],
+  ['ship','okay','Oil Desk Daily','Diesel fuel may get a lot more expensive',-4,'Diesel prices jump, shipping costs soar','Diesel stays cheap'],
+  ['power','solid','National Weather Office','A long heat wave is coming, so air conditioners will run nonstop',3,'Heat wave sends power use to a record','Heat wave never shows up'],
+  ['power','okay','Capitol Reporter','Officials may block power and water companies from raising prices',-4,'Higher power and water bills blocked','Higher power and water bills approved'],
+  ['rocks','solid','Builders Association','Huge road and bridge projects are about to need steel and stone',4,'Bridge-building boom gobbles up metal','Bridge projects canceled'],
+  ['rocks','okay','Metal Detector Monthly','Too many mines are opening, which could push metal prices down',-5,'Metal prices sink as new mines open','New mines delayed, metal prices hold'],
 ];
 
 const COMPANY_CLUES = [
@@ -66,6 +76,11 @@ const SHOCKS_GOOD = {
   travel: ['{c} is voted best in the world by travelers','{c} opens in twelve new countries'],
   money: ['{c} signs up a million new customers','{c} pays off its debts early'],
   home: ['{c} goes viral on home makeover shows','{c} wins a deal with a national chain'],
+  cars: ['{c} wins car of the year','{c} gets a giant order from a taxi company'],
+  shops: ['{c} has lines around the block','{c} opens fifty new stores'],
+  ship: ['{c} wins a huge delivery contract','{c} delivers every holiday package on time'],
+  power: ['{c} gets permission to serve a whole new city','{c} fixes its leaks and saves a fortune'],
+  rocks: ['{c} digs up a giant new deposit','{c} signs a ten-year supply deal'],
   space: ['{c} nails a history-making test','{c} wins a space agency contract'],
 };
 const SHOCKS_BAD = {
@@ -78,6 +93,11 @@ const SHOCKS_BAD = {
   travel: ['{c} booking system crashes on a holiday weekend','{c} strands thousands of customers'],
   money: ['{c} is hit by hackers','{c} loses money on a very bad bet'],
   home: ['{c} products recalled for wobbling','{c} loses its biggest customer'],
+  cars: ['{c} recalls thousands of vehicles','{c} factory line breaks down'],
+  shops: ['{c} website crashes on its biggest sale day','{c} closes dozens of stores'],
+  ship: ['{c} loses a mountain of packages','{c} loses its biggest customer'],
+  power: ['{c} leaves a city without service for two days','{c} is fined for skipping repairs'],
+  rocks: ['{c} site floods and shuts down','{c} finds less down there than it hoped'],
   space: ['{c} prototype explodes (nobody hurt)','{c} loses contact with its newest machine'],
 };
 const SCANDALS = [
@@ -99,12 +119,12 @@ const CASH_CRUNCH = [
 ];
 // [headline, explanation, {sector: %}]
 const DISASTERS = [
-  ['Hurricane slams the coast','Flights and hotels are shut. Repair supplies are suddenly in demand.',{travel:-6,energy:-3,money:-2,home:3}],
-  ['Volcano grounds flights on two continents','Ash clouds close airports for days.',{travel:-8,food:-2}],
-  ['Earthquake halts chip factories','Anything with a computer inside just got harder to make.',{space:-5,tech:-4,games:-2}],
-  ['Wildfires cut power lines','Power companies face repairs and lawsuits.',{energy:-5,home:-3,money:-2}],
-  ['Drought dries up farmland','Ingredients are suddenly scarce and pricey.',{food:-5,energy:-1}],
-  ['Nasty flu season arrives early','People stay home, and stock up on medicine.',{health:5,travel:-4,style:-2,games:2}],
+  ['Hurricane slams the coast','Flights and hotels are shut. Repair supplies are suddenly in demand.',{travel:-6,ship:-4,energy:-3,power:-3,money:-2,home:3,rocks:2}],
+  ['Volcano grounds flights on two continents','Ash clouds close airports for days.',{travel:-8,ship:-4,food:-2}],
+  ['Earthquake halts chip factories','Anything with a computer inside just got harder to make.',{space:-5,tech:-4,cars:-4,games:-2}],
+  ['Wildfires cut power lines','Power companies face repairs and lawsuits.',{power:-6,home:-3,money:-2}],
+  ['Drought dries up farmland','Ingredients are suddenly scarce and pricey.',{food:-5,power:-3}],
+  ['Nasty flu season arrives early','People stay home, and stock up on medicine.',{health:5,travel:-4,shops:-2,style:-2,ship:2,games:2}],
   ['Solar storm knocks out satellites','A burst of energy from the sun fries electronics in orbit.',{space:-6,tech:-2}],
 ];
 // [headline, explanation, market %, mood change]

@@ -4,9 +4,12 @@
 load('js/companies.js'); load('js/events.js'); load('js/engine.js');
 const assert = (ok, msg) => { if (!ok) throw new Error('FAIL: ' + msg); };
 
-assert(COMPANIES.length === 100, '100 companies');
-assert(new Set(COMPANIES.map(c => c.ticker)).size === 100, 'unique tickers');
-assert(new Set(COMPANIES.map(c => c.name)).size === 100, 'unique names');
+assert(COMPANIES.length === 300, '300 companies');
+assert(new Set(COMPANIES.map(c => c.ticker)).size === 300, 'unique tickers');
+assert(new Set(COMPANIES.map(c => c.name)).size === 300, 'unique names');
+assert(SECTORS.length === 15 && SECTORS.every((_, i) => COMPANIES.filter(c => c.sector === i).length === 20), '20 per industry');
+assert(SECTORS.every(s => SHOCKS_GOOD[s.id] && SHOCKS_BAD[s.id] && SECTOR_CLUES.filter(c => c[0] === s.id).length === 2), 'news for every industry');
+assert(DISASTERS.every(d => Object.keys(d[2]).every(k => SECTORS.some(s => s.id === k))), 'disaster industries exist');
 assert(COMPANIES.every(c => 'sngvr'.includes(c.style) && c.about && c.size), 'complete rows');
 
 const buyEach = (m, w, ids) => ids.forEach((id, k) => applyOrder(w, m.price, { id, side: 'buy', frac: k === ids.length - 1 ? 1 : 1 / (ids.length - k) }));
@@ -28,7 +31,7 @@ const strategies = {
       .flatMap(c => c.kind === 'company' ? [c.company] : m.world.companies.filter(x => x.sector === c.sector).map(x => x.id)); buyEach(m, w, c.length ? [...new Set(c)] : [FUND_ID]); },
   'chases rumors':     (m, w) => { sellAll(m, w); const c = m.world.clues.filter(c => c.day <= m.day && c.due > m.day && c.rumor).map(c => c.company); buyEach(m, w, c.length ? [...new Set(c)] : [FUND_ID]); },
 };
-for (const days of [20, 60]) {
+for (const days of (globalThis.arguments?.length ? [+arguments[0]] : [20, 60])) {
   print(`\n${days} days          avg    worst10%  best10%  lost money  beat index | brain  dice(sd)`);
   for (const [name, play] of Object.entries(strategies)) {
     const out = [], N = 300; let beat = 0, brain = 0, dice2 = 0;

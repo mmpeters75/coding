@@ -11,7 +11,7 @@
 // changing the dice lets us replay a player's trades with different luck.
 
 const START_CASH = 10000;
-const GAP_CLOSE = .010, HYPE_FADE = .12;
+const GAP_CLOSE = .008, HYPE_FADE = .12;
 const RISK_VOL = [0, .006, .009, .013, .019, .028];
 // Expected good news is partly in the price already, so a wrong clue hurts more than a right one helps.
 const WRONG = { solid: 1.6, okay: 1.2 };
@@ -60,7 +60,7 @@ function makeWorld(seed, days) {
     const margin = c.style === 'r' ? st.margin + rng.normal() * .08 : Math.max(.015, sector.margin + st.margin + rng.normal() * .025);
     const debt = rng.pick(st.debt), risk = rng.pick(st.risk);
     const loss = c.style === 'r';
-    const gap = loss ? 0 : clamp(rng.normal() * .13, -.3, .3);
+    const gap = loss ? 0 : clamp(rng.normal() * .085, -.2, .2);
     const price = Math.exp(rng.range(Math.log(loss ? 4 : 15), Math.log(loss ? 40 : 320)));
     const eps = loss ? -price * rng.range(.03, .12) : price / (fairPE(sector, growth, margin, debt) * Math.exp(gap));
     const cap = [0, 2, 11, 45][c.size] * Math.exp(rng.normal() * .35) * 1e9;
@@ -97,9 +97,9 @@ function makeWorld(seed, days) {
   };
   addSector(0); addSector(0); addCompany(0); addRumor(0);
   for (let d = 1; d < days; d++) {
-    if (rng() < .42) addSector(d);
-    if (rng() < .38) addCompany(d);
-    if (rng() < .14) addRumor(d);
+    if (rng() < .5) addSector(d);
+    if (rng() < .5) addCompany(d);
+    if (rng() < .18) addRumor(d);
     if (d % 10 === 5) {
       const [q, source, text, lean, yes, no] = drawMarket();
       add(d, { kind: 'market', q, source, text, yes, no, up: lean / 100, down: -lean / 100 * WRONG[q] });
@@ -187,15 +187,15 @@ function stepMarket(m, story) {
     blame(c.id, head, now);
     report({ tag, head, move: now, company: c.id });
   };
-  for (let k = 0; k < 2; k++) {
+  for (let k = 0; k < 3; k++) {
     if (rng() > .5) continue;
     const c = rng.pick(cs), good = rng() < .5, sid = SECTORS[c.sector].id;
     const size = rng.range(.04, .1) * (good ? 1 : -1);
     shock(c, good ? 'good' : 'bad', fill(rng.pick((good ? SHOCKS_GOOD : SHOCKS_BAD)[sid]), c), size, size * .8);
   }
-  if (rng() < .11) { const c = rng.pick(cs), s = -rng.range(.12, .28); shock(c, 'scandal', fill(rng.pick(SCANDALS), c), s, s * .8); }
-  if (rng() < .12) { const c = rng.pick(cs.filter(c => c.risk >= 3)), s = rng.range(.12, .3); shock(c, 'hype', fill(rng.pick(HYPE), c), s, s * .1); }
-  if (rng() < .035) { const c = rng.pick(cs.filter(c => c.loss)), s = -rng.range(.35, .6); shock(c, 'bad', fill(rng.pick(CASH_CRUNCH), c), s, s); }
+  if (rng() < .18) { const c = rng.pick(cs), s = -rng.range(.12, .28); shock(c, 'scandal', fill(rng.pick(SCANDALS), c), s, s * .8); }
+  if (rng() < .18) { const c = rng.pick(cs.filter(c => c.risk >= 3)), s = rng.range(.12, .3); shock(c, 'hype', fill(rng.pick(HYPE), c), s, s * .1); }
+  if (rng() < .06) { const c = rng.pick(cs.filter(c => c.loss)), s = -rng.range(.35, .6); shock(c, 'bad', fill(rng.pick(CASH_CRUNCH), c), s, s); }
   if (rng() < .06) {
     const [head, body, hits] = rng.pick(DISASTERS), size = rng.range(.8, 1.3);
     SECTORS.forEach((s, si) => {
@@ -247,7 +247,7 @@ function stepMarket(m, story) {
   const index = 1000 * cap / world.base;
   m.indexRet = index / m.index - 1; m.index = index;
   m.ret[n] = m.partMarket[n] = m.indexRet; m.partBrain[n] = 0; m.price[n] = index / 10;
-  if (reasons) reasons[n] = { text: marketStory || 'The average of all 100 companies', size: m.indexRet };
+  if (reasons) reasons[n] = { text: marketStory || `The average of all ${COMPANIES.length} companies`, size: m.indexRet };
   return { news, reasons, marketStory };
 }
 
